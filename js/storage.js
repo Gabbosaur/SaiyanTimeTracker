@@ -34,6 +34,7 @@ function getAllData() {
         permessiTotal: PERMESSI_TOTAL,
         budgetSettings: getBudgetSettings(),
         workSchedule: JSON.parse(localStorage.getItem('saiyan_work_schedule') || 'null'),
+        carryoverOverrides: getCarryoverOverrides(),
         years: allYears,
         customHolidays: getCustomHolidays(),
         userName: getUserName()
@@ -90,13 +91,7 @@ async function tryAutoRestore() {
             const file = await handle.getFile();
             const data = JSON.parse(await file.text());
             if (data.app === 'saiyan-time-tracker' && data.years) {
-                Object.entries(data.years).forEach(([year, yearEntries]) => {
-                    localStorage.setItem(storageKey(year), JSON.stringify(yearEntries));
-                });
-                if (data.customHolidays) localStorage.setItem('saiyan_custom_holidays', JSON.stringify(data.customHolidays));
-                if (data.budgetSettings) localStorage.setItem('saiyan_budget_settings', JSON.stringify(data.budgetSettings));
-                if (data.workSchedule) localStorage.setItem('saiyan_work_schedule', JSON.stringify(data.workSchedule));
-                if (data.userName) setUserName(data.userName);
+                restoreBackupData(data);
                 fileHandle = handle;
                 loadEntries();
                 render();
@@ -109,15 +104,21 @@ async function tryAutoRestore() {
 }
 
 // ===== RIPORTO FERIE (solo debito) =====
+// Il riporto manuale (da cedolino) ha la precedenza sul calcolo automatico.
 
 function getFerieCarryover(year) {
+    const ov = getCarryoverOverride(year, 'ferie');
+    return ov !== null ? ov : getAutoFerieCarryover(year);
+}
+
+function getAutoFerieCarryover(year) {
     const firstTrackedYear = getFirstTrackedYear();
     if (year <= firstTrackedYear) return 0;
     const prevEntries = loadEntriesForYear(year - 1);
     const prevUsed = prevEntries.filter(e => e.type === 'ferie').reduce((s, e) => s + e.hours, 0);
     const prevCarryover = getFerieCarryover(year - 1);
     const prevTotal = getEffectiveFerieTotal(year - 1) + prevCarryover;
-    const balance = prevTotal - prevUsed;
+    const balance = roundH(prevTotal - prevUsed);
     // Solo debito: se il residuo è positivo, scade (non si riporta)
     return Math.min(balance, 0);
 }
@@ -125,18 +126,36 @@ function getFerieCarryover(year) {
 // ===== RIPORTO PERMESSI =====
 
 function getPermessiCarryover(year) {
+    const ov = getCarryoverOverride(year, 'permessi');
+    return ov !== null ? ov : getAutoPermessiCarryover(year);
+}
+
+function getAutoPermessiCarryover(year) {
     const firstTrackedYear = getFirstTrackedYear();
     if (year <= firstTrackedYear) return 0;
     const prevEntries = loadEntriesForYear(year - 1);
     const prevUsed = prevEntries.filter(e => e.type === 'permessi').reduce((s, e) => s + e.hours, 0);
     const prevCarryover = getPermessiCarryover(year - 1);
-    return (getEffectivePermessiTotal(year - 1) + prevCarryover) - prevUsed;
+    return roundH((getEffectivePermessiTotal(year - 1) + prevCarryover) - prevUsed);
+}
+
+// Ripristina tutte le chiavi di un backup JSON (usato da import e auto-restore)
+function restoreBackupData(data) {
+    Object.entries(data.years).forEach(([year, yearEntries]) => {
+        localStorage.setItem(storageKey(year), JSON.stringify(yearEntries));
+    });
+    if (data.customHolidays) localStorage.setItem('saiyan_custom_holidays', JSON.stringify(data.customHolidays));
+    if (data.budgetSettings) localStorage.setItem('saiyan_budget_settings', JSON.stringify(data.budgetSettings));
+    if (data.workSchedule) localStorage.setItem('saiyan_work_schedule', JSON.stringify(data.workSchedule));
+    if (data.carryoverOverrides) localStorage.setItem('saiyan_carryover_overrides', JSON.stringify(data.carryoverOverrides));
+    if (data.userName) setUserName(data.userName);
 }
 
 function getFirstTrackedYear() {
     const now = new Date().getFullYear();
+    // Un anno conta come "tracciato" solo se ha almeno una voce (gli array vuoti non generano riporti fittizi)
     for (let y = now - 10; y <= now; y++) {
-        if (localStorage.getItem(storageKey(y))) return y;
+        if (loadEntriesForYear(y).length > 0) return y;
     }
     return currentYear;
 }

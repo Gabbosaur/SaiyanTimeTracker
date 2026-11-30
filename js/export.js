@@ -15,11 +15,11 @@ function exportCSV() {
     const permessiUsed = entries.filter(e => e.type === 'permessi').reduce((s, e) => s + e.hours, 0);
     const carryover = getPermessiCarryover(currentYear);
     const ferieCarryover = getFerieCarryover(currentYear);
-    const ferieTotal = getEffectiveFerieTotal(currentYear) + ferieCarryover;
-    const permessiTotal = getEffectivePermessiTotal(currentYear) + carryover;
+    const ferieTotal = roundH(getEffectiveFerieTotal(currentYear) + ferieCarryover);
+    const permessiTotal = roundH(getEffectivePermessiTotal(currentYear) + carryover);
     csv += `\nRiepilogo ${currentYear}\n`;
-    csv += `Ferie usate,${ferieUsed}h su ${ferieTotal}h,Rimanenti: ${ferieTotal - ferieUsed}h,Scadono il 31/12/${currentYear}\n`;
-    csv += `Permessi usati,${permessiUsed}h su ${permessiTotal}h,Rimanenti: ${permessiTotal - permessiUsed}h\n`;
+    csv += `Ferie usate,${ferieUsed}h su ${ferieTotal}h,Rimanenti: ${roundH(ferieTotal - ferieUsed)}h,Scadono il 31/12/${currentYear}\n`;
+    csv += `Permessi usati,${permessiUsed}h su ${permessiTotal}h,Rimanenti: ${roundH(permessiTotal - permessiUsed)}h\n`;
     if (ferieCarryover < 0) csv += `Debito ferie da ${currentYear - 1},${ferieCarryover}h\n`;
     if (carryover > 0) csv += `Riporto da ${currentYear - 1},${carryover}h\n`;
 
@@ -47,13 +47,8 @@ function importJSON(text) {
     try {
         const data = JSON.parse(text);
         if (data.app === 'saiyan-time-tracker' && data.years) {
-            Object.entries(data.years).forEach(([year, yearEntries]) => {
-                localStorage.setItem(storageKey(year), JSON.stringify(yearEntries));
-            });
-            if (data.customHolidays) localStorage.setItem('saiyan_custom_holidays', JSON.stringify(data.customHolidays));
-            if (data.budgetSettings) localStorage.setItem('saiyan_budget_settings', JSON.stringify(data.budgetSettings));
-            if (data.workSchedule) localStorage.setItem('saiyan_work_schedule', JSON.stringify(data.workSchedule));
-            if (data.userName) { setUserName(data.userName); updateGreeting(); }
+            restoreBackupData(data);
+            if (data.userName) updateGreeting();
             loadEntries(); render();
             showToast('Dati ripristinati da backup!', 'success');
         } else if (data.entries && Array.isArray(data.entries)) {

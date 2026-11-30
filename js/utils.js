@@ -43,10 +43,18 @@ function todayStr() {
     return formatDate(t.getFullYear(), t.getMonth(), t.getDate());
 }
 
+// Arrotonda a 2 decimali (evita errori float tipo 39.969999999 con i riporti da cedolino)
+function roundH(h) {
+    return Math.round(h * 100) / 100;
+}
+
 function hToDays(h) {
-    const d = Math.floor(h / 8);
-    const r = h % 8;
-    return r > 0 ? `${d}g ${r}h` : `${d}g`;
+    h = roundH(h);
+    const sign = h < 0 ? '-' : '';
+    const abs = Math.abs(h);
+    const d = Math.floor(abs / 8);
+    const r = roundH(abs - d * 8);
+    return sign + (r > 0 ? `${d}g ${r}h` : `${d}g`);
 }
 
 function download(filename, content, type) {

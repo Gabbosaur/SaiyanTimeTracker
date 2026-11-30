@@ -285,15 +285,15 @@ function updateBudgetPreview() {
     const permessiUsed = entries.filter(e => e.type === 'permessi').reduce((s, e) => s + e.hours, 0);
     const carryover = getPermessiCarryover(currentYear);
     const ferieCarryover = getFerieCarryover(currentYear);
-    const ferieRemaining = (getEffectiveFerieTotal(currentYear) + ferieCarryover) - ferieUsed;
-    const permessiRemaining = (getEffectivePermessiTotal(currentYear) + carryover) - permessiUsed;
+    const ferieRemaining = roundH((getEffectiveFerieTotal(currentYear) + ferieCarryover) - ferieUsed);
+    const permessiRemaining = roundH((getEffectivePermessiTotal(currentYear) + carryover) - permessiUsed);
     document.getElementById('budgetFerie').textContent = `${ferieRemaining}h`;
     document.getElementById('budgetPermessi').textContent = `${permessiRemaining}h`;
 
     const hours = parseInt(document.getElementById('entryHours').value) || 8;
     const totalCost = multiDates.length * hours;
     const remaining = selectedType === 'ferie' ? ferieRemaining : permessiRemaining;
-    const after = remaining - totalCost;
+    const after = roundH(remaining - totalCost);
     const icon = selectedType === 'ferie' ? '🔥' : '⚡';
     const previewEl = document.getElementById('budgetPreview');
     previewEl.style.color = after < 0 ? '#FF5555' : 'var(--saiyan-gold)';

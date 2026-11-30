@@ -15,6 +15,31 @@ function saveBudgetSettings(settings) {
     autoSaveToFile();
 }
 
+// ===== RIPORTO MANUALE (da cedolino) =====
+// { "2026": { ferie: -0.03, permessi: 45 } } — sovrascrive il riporto calcolato per quell'anno
+
+function getCarryoverOverrides() {
+    try {
+        return JSON.parse(localStorage.getItem('saiyan_carryover_overrides') || 'null') || {};
+    } catch { return {}; }
+}
+
+function getCarryoverOverride(year, type) {
+    const ov = getCarryoverOverrides()[year];
+    return ov && typeof ov[type] === 'number' ? ov[type] : null;
+}
+
+function setCarryoverOverride(year, ferie, permessi) {
+    const all = getCarryoverOverrides();
+    const entry = {};
+    if (ferie !== null) entry.ferie = ferie;
+    if (permessi !== null) entry.permessi = permessi;
+    if (Object.keys(entry).length) all[year] = entry;
+    else delete all[year];
+    if (Object.keys(all).length) localStorage.setItem('saiyan_carryover_overrides', JSON.stringify(all));
+    else localStorage.removeItem('saiyan_carryover_overrides');
+}
+
 /**
  * Calcola il budget effettivo per ferie in un dato anno.
  * Tiene conto della data di assunzione (pro-rata) o dell'override manuale.
@@ -125,6 +150,15 @@ function openBudgetModal() {
     document.getElementById('workStartHourSel').value = String(getWorkStartHour());
     document.getElementById('workDayHoursSel').value = String(getWorkDayHours());
 
+    // Riporto manuale per l'anno visualizzato (vuoto = calcolo automatico)
+    const ovFerie = getCarryoverOverride(currentYear, 'ferie');
+    const ovPermessi = getCarryoverOverride(currentYear, 'permessi');
+    document.getElementById('carryoverYearLabel').textContent = `${currentYear - 1} → ${currentYear}`;
+    document.getElementById('carryoverFerieInput').value = ovFerie ?? '';
+    document.getElementById('carryoverPermessiInput').value = ovPermessi ?? '';
+    document.getElementById('carryoverFerieInput').placeholder = `auto: ${getAutoFerieCarryover(currentYear)}`;
+    document.getElementById('carryoverPermessiInput').placeholder = `auto: ${getAutoPermessiCarryover(currentYear)}`;
+
     updateBudgetModalUI();
     modal.classList.add('active');
 }
@@ -225,8 +259,18 @@ function saveBudgetModal() {
     const workDay = parseInt(document.getElementById('workDayHoursSel').value);
     saveWorkSchedule(workStart, workDay);
 
+    // Salva sempre il riporto manuale dell'anno visualizzato
+    const parseOv = (id) => {
+        const v = document.getElementById(id).value.trim().replace(',', '.');
+        if (v === '') return null;
+        const n = parseFloat(v);
+        return Number.isFinite(n) ? roundH(n) : null;
+    };
+    setCarryoverOverride(currentYear, parseOv('carryoverFerieInput'), parseOv('carryoverPermessiInput'));
+
     if (mode === 'default') {
         localStorage.removeItem('saiyan_budget_settings');
+        autoSaveToFile();
         closeBudgetModal();
         render();
         showToast('Budget ripristinato a standard', 'success');

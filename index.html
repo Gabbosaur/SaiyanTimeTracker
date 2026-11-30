@@ -225,6 +225,21 @@
             <div id="budgetPreviewSection" class="budget-preview-box" style="margin-top:16px;"></div>
 
             <div style="margin-top:18px; padding-top:16px; border-top:1px solid var(--saiyan-border);">
+                <div style="font-size:0.82rem; font-weight:600; color:var(--saiyan-text); margin-bottom:10px;">↪ Riporto da cedolino <span id="carryoverYearLabel" style="color:var(--saiyan-muted); font-weight:400;"></span></div>
+                <div style="display:flex; gap:12px; align-items:end;">
+                    <div style="flex:1;">
+                        <label for="carryoverFerieInput" style="display:block; font-size:0.7rem; color:var(--saiyan-muted); margin-bottom:4px; text-transform:uppercase; letter-spacing:1px;">Ferie residuo AP</label>
+                        <input type="number" id="carryoverFerieInput" step="0.01" inputmode="decimal" style="width:100%; padding:8px; background:var(--saiyan-darker); border:1px solid var(--saiyan-border); border-radius:8px; color:var(--saiyan-text); font-size:0.85rem;">
+                    </div>
+                    <div style="flex:1;">
+                        <label for="carryoverPermessiInput" style="display:block; font-size:0.7rem; color:var(--saiyan-muted); margin-bottom:4px; text-transform:uppercase; letter-spacing:1px;">Permessi residuo AP</label>
+                        <input type="number" id="carryoverPermessiInput" step="0.01" inputmode="decimal" style="width:100%; padding:8px; background:var(--saiyan-darker); border:1px solid var(--saiyan-border); border-radius:8px; color:var(--saiyan-text); font-size:0.85rem;">
+                    </div>
+                </div>
+                <div style="font-size:0.72rem; color:var(--saiyan-muted); margin-top:6px;">Valore "Residuo AP" della busta paga per l'anno visualizzato. Lascia vuoto per il calcolo automatico.</div>
+            </div>
+
+            <div style="margin-top:18px; padding-top:16px; border-top:1px solid var(--saiyan-border);">
                 <div style="font-size:0.82rem; font-weight:600; color:var(--saiyan-text); margin-bottom:10px;">🕐 Orario lavorativo</div>
                 <div style="display:flex; gap:12px; align-items:end;">
                     <div style="flex:1;">

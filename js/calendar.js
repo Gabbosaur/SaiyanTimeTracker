@@ -195,11 +195,11 @@ function showDragInfo(dates) {
     const permessiUsed = entries.filter(e => e.type === 'permessi').reduce((s, e) => s + e.hours, 0);
     const carryover = getPermessiCarryover(currentYear);
     const ferieCarryover = getFerieCarryover(currentYear);
-    const ferieRemaining = (getEffectiveFerieTotal(currentYear) + ferieCarryover) - ferieUsed;
-    const permessiRemaining = (getEffectivePermessiTotal(currentYear) + carryover) - permessiUsed;
+    const ferieRemaining = roundH((getEffectiveFerieTotal(currentYear) + ferieCarryover) - ferieUsed);
+    const permessiRemaining = roundH((getEffectivePermessiTotal(currentYear) + carryover) - permessiUsed);
     const cost = count * 8;
-    const ferieAfter = ferieRemaining - cost;
-    const permessiAfter = permessiRemaining - cost;
+    const ferieAfter = roundH(ferieRemaining - cost);
+    const permessiAfter = roundH(permessiRemaining - cost);
 
     el.innerHTML = `
         <div class="drag-title">📅 ${count} giorni selezionati (${cost}h)</div>

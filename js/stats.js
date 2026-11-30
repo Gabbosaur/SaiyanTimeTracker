@@ -7,15 +7,16 @@ function updateStats() {
     // Ferie (usa budget effettivo + debito da anno precedente)
     const ferieBase = getEffectiveFerieTotal(currentYear);
     const ferieCarryover = getFerieCarryover(currentYear);
-    const ferieTotal = ferieBase + ferieCarryover;
-    const ferieRemaining = ferieTotal - ferieUsed;
+    const ferieTotal = roundH(ferieBase + ferieCarryover);
+    const ferieRemaining = roundH(ferieTotal - ferieUsed);
+    const cedolinoTag = (type) => getCarryoverOverride(currentYear, type) !== null ? ' (cedolino)' : '';
     document.getElementById('ferieUsed').textContent = `${ferieUsed} / ${ferieTotal}h (${hToDays(ferieTotal)})`;
     document.getElementById('ferieBar').style.width = Math.min((ferieUsed / ferieTotal) * 100, 100) + '%';
     document.getElementById('ferieDetail').textContent = `${ferieRemaining}h rimanenti (${hToDays(ferieRemaining)})`;
 
     const ferieWarningEl = document.getElementById('ferieWarning');
     if (ferieCarryover < 0) {
-        ferieWarningEl.textContent = `⚠ ${ferieCarryover}h debito da ${currentYear - 1}`;
+        ferieWarningEl.textContent = `⚠ ${ferieCarryover}h debito da ${currentYear - 1}${cedolinoTag('ferie')}`;
     } else if (currentYear === new Date().getFullYear() && ferieRemaining > 0) {
         ferieWarningEl.textContent = `⚠ Da usare entro il 31/12/${currentYear}`;
     } else if (ferieRemaining < 0) {
@@ -27,8 +28,8 @@ function updateStats() {
     // Permessi (usa budget effettivo)
     const permessiBase = getEffectivePermessiTotal(currentYear);
     const carryover = getPermessiCarryover(currentYear);
-    const permessiTotal = permessiBase + carryover;
-    const permessiRemaining = permessiTotal - permessiUsed;
+    const permessiTotal = roundH(permessiBase + carryover);
+    const permessiRemaining = roundH(permessiTotal - permessiUsed);
 
     document.getElementById('permessiUsed').textContent = `${permessiUsed} / ${permessiTotal}h (${hToDays(permessiTotal)})`;
     document.getElementById('permessiBar').style.width = Math.min((permessiUsed / permessiTotal) * 100, 100) + '%';
@@ -37,10 +38,10 @@ function updateStats() {
     const carryoverEl = document.getElementById('permessiCarryover');
     if (carryover > 0) {
         carryoverEl.style.color = '#E040FB';
-        carryoverEl.textContent = `↪ +${carryover}h riportate da ${currentYear - 1}`;
+        carryoverEl.textContent = `↪ +${carryover}h riportate da ${currentYear - 1}${cedolinoTag('permessi')}`;
     } else if (carryover < 0) {
         carryoverEl.style.color = '#FF5555';
-        carryoverEl.textContent = `⚠ ${carryover}h debito da ${currentYear - 1}`;
+        carryoverEl.textContent = `⚠ ${carryover}h debito da ${currentYear - 1}${cedolinoTag('permessi')}`;
     } else {
         carryoverEl.textContent = '';
     }
@@ -69,8 +70,8 @@ function updateFloatingStats() {
     const permessiUsed = entries.filter(e => e.type === 'permessi').reduce((s, e) => s + e.hours, 0);
     const carryover = getPermessiCarryover(currentYear);
     const ferieCarryover = getFerieCarryover(currentYear);
-    const ferieLeft = (getEffectiveFerieTotal(currentYear) + ferieCarryover) - ferieUsed;
-    const permessiLeft = (getEffectivePermessiTotal(currentYear) + carryover) - permessiUsed;
+    const ferieLeft = roundH((getEffectiveFerieTotal(currentYear) + ferieCarryover) - ferieUsed);
+    const permessiLeft = roundH((getEffectivePermessiTotal(currentYear) + carryover) - permessiUsed);
 
     const floatFerieEl = document.getElementById('floatFerie');
     const floatPermessiEl = document.getElementById('floatPermessi');
