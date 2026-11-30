@@ -10,10 +10,10 @@ function updateStats() {
     const ferieTotal = roundH(ferieBase + ferieCarryover);
     const ferieRemaining = roundH(ferieTotal - ferieUsed);
     const cedolinoTag = (type) => getCarryoverOverride(currentYear, type) !== null ? ' (cedolino)' : '';
-    // Il valore grande mostra solo usate/totale: i giorni stanno nella riga "rimanenti" per non confonderli col saldo
-    document.getElementById('ferieUsed').textContent = `${ferieUsed} / ${ferieTotal}h`;
+    // Il valore grande è quanto resta da allocare (l'obiettivo è portarlo a zero); usate/totale va sotto
+    renderRemaining(document.getElementById('ferieUsed'), ferieRemaining);
     document.getElementById('ferieBar').style.width = Math.min((ferieUsed / ferieTotal) * 100, 100) + '%';
-    document.getElementById('ferieDetail').textContent = fmtRemaining(ferieRemaining);
+    document.getElementById('ferieDetail').textContent = `${ferieUsed} / ${ferieTotal}h usate`;
 
     const ferieWarningEl = document.getElementById('ferieWarning');
     if (ferieCarryover < 0) {
@@ -32,9 +32,9 @@ function updateStats() {
     const permessiTotal = roundH(permessiBase + carryover);
     const permessiRemaining = roundH(permessiTotal - permessiUsed);
 
-    document.getElementById('permessiUsed').textContent = `${permessiUsed} / ${permessiTotal}h`;
+    renderRemaining(document.getElementById('permessiUsed'), permessiRemaining);
     document.getElementById('permessiBar').style.width = Math.min((permessiUsed / permessiTotal) * 100, 100) + '%';
-    document.getElementById('permessiDetail').textContent = fmtRemaining(permessiRemaining);
+    document.getElementById('permessiDetail').textContent = `${permessiUsed} / ${permessiTotal}h usate`;
 
     const carryoverEl = document.getElementById('permessiCarryover');
     if (carryover > 0) {
@@ -56,9 +56,20 @@ function updateStats() {
     }
 }
 
-// "57h rimanenti (7g 1h)" — i giorni solo se c'è almeno un giorno intero
-function fmtRemaining(h) {
-    return Math.abs(h) >= 8 ? `${h}h rimanenti (${hToDays(h)})` : `${h}h rimanenti`;
+// Valore principale della card: "57h da allocare · 7g 1h", "✓ Tutto allocato" o "Sforato di Xh".
+// Sotto 1h di scarto (es. -0.03h di arrotondamento cedolino) si considera tutto allocato.
+function renderRemaining(el, h) {
+    el.classList.remove('done', 'over');
+    if (h > 0) {
+        const days = h >= 8 ? ` · ${hToDays(h)}` : '';
+        el.innerHTML = `${h}h <span class="stat-sub">da allocare${days}</span>`;
+    } else if (h > -1) {
+        el.classList.add('done');
+        el.textContent = '✓ Tutto allocato';
+    } else {
+        el.classList.add('over');
+        el.innerHTML = `${Math.abs(h)}h <span class="stat-sub">oltre il budget</span>`;
+    }
 }
 
 // ===== FLOATING STATS =====
