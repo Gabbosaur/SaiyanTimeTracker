@@ -10,9 +10,10 @@ function updateStats() {
     const ferieTotal = roundH(ferieBase + ferieCarryover);
     const ferieRemaining = roundH(ferieTotal - ferieUsed);
     const cedolinoTag = (type) => getCarryoverOverride(currentYear, type) !== null ? ' (cedolino)' : '';
-    document.getElementById('ferieUsed').textContent = `${ferieUsed} / ${ferieTotal}h (${hToDays(ferieTotal)})`;
+    // Il valore grande mostra solo usate/totale: i giorni stanno nella riga "rimanenti" per non confonderli col saldo
+    document.getElementById('ferieUsed').textContent = `${ferieUsed} / ${ferieTotal}h`;
     document.getElementById('ferieBar').style.width = Math.min((ferieUsed / ferieTotal) * 100, 100) + '%';
-    document.getElementById('ferieDetail').textContent = `${ferieRemaining}h rimanenti (${hToDays(ferieRemaining)})`;
+    document.getElementById('ferieDetail').textContent = fmtRemaining(ferieRemaining);
 
     const ferieWarningEl = document.getElementById('ferieWarning');
     if (ferieCarryover < 0) {
@@ -31,9 +32,9 @@ function updateStats() {
     const permessiTotal = roundH(permessiBase + carryover);
     const permessiRemaining = roundH(permessiTotal - permessiUsed);
 
-    document.getElementById('permessiUsed').textContent = `${permessiUsed} / ${permessiTotal}h (${hToDays(permessiTotal)})`;
+    document.getElementById('permessiUsed').textContent = `${permessiUsed} / ${permessiTotal}h`;
     document.getElementById('permessiBar').style.width = Math.min((permessiUsed / permessiTotal) * 100, 100) + '%';
-    document.getElementById('permessiDetail').textContent = `${permessiRemaining}h rimanenti (${hToDays(permessiRemaining)})`;
+    document.getElementById('permessiDetail').textContent = fmtRemaining(permessiRemaining);
 
     const carryoverEl = document.getElementById('permessiCarryover');
     if (carryover > 0) {
@@ -53,6 +54,11 @@ function updateStats() {
         budgetExplEl.textContent = budgetExpl || '';
         budgetExplEl.style.display = budgetExpl ? 'block' : 'none';
     }
+}
+
+// "57h rimanenti (7g 1h)" — i giorni solo se c'è almeno un giorno intero
+function fmtRemaining(h) {
+    return Math.abs(h) >= 8 ? `${h}h rimanenti (${hToDays(h)})` : `${h}h rimanenti`;
 }
 
 // ===== FLOATING STATS =====
