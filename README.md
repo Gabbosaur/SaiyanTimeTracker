@@ -6,6 +6,10 @@ A zero-dependency, client-side dashboard to track vacation days and personal lea
 
 > 🇮🇹 **Built for the Italian employment system** — where employees typically receive 160h/year of *ferie* (vacation) and 112h/year of *permessi* (paid personal leave / ROL). Holidays, carryover rules, and defaults reflect Italian labor norms. That said, the budget is fully configurable, so it can work for anyone with a fixed-hour PTO model.
 
+## Demo
+
+![Saiyan Time Tracker demo](assets/demo.svg)
+
 ---
 
 ## Why this exists
